@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>😊 Positivity Generator</title>
+    <style>
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --text-primary: #f5f5f5;
+            --accent-pink: #ff79c6;
+            --accent-purple: #bd93f9;
+            --accent-blue: #8be9fd;
+            --accent-green: #50fa7b;
+            --accent-yellow: #f1fa8c;
+            --accent-orange: #ffb86c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 1.5rem 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.85;
+            margin-bottom: 1.5rem;
+        }
+
+        main {
+            flex: 1;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .modes {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .mode-btn {
+            background-color: var(--bg-secondary);
+            border: 2px solid transparent;
+            color: var(--text-primary);
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .mode-btn.active-complements {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 10px rgba(255, 121, 198, 0.3);
+        }
+
+        .mode-btn.active-messages {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 10px rgba(189, 147, 249, 0.3);
+        }
+
+        .mode-btn.active-prompts {
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 10px rgba(255, 184, 108, 0.3);
+        }
+
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .category-btn {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .complements-categories .category-btn.active {
+            background-color: var(--accent-pink);
+            color: var(--bg-primary);
+            font-weight: 600;
+        }
+
+        .messages-categories .category-btn.active {
+            background-color: var(--accent-purple);
+            color: var(--bg-primary);
+            font-weight: 600;
+        }
+
+        .prompts-categories .category-btn.active {
+            background-color: var(--accent-orange);
+            color: var(--bg-primary);
+            font-weight: 600;
+        }
+
+        .generator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .complement-card, .message-card, .prompt-card {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .complement-card {
+            border-top: 4px solid var(--accent-pink);
+            border-bottom: 4px solid var(--accent-blue);
+        }
+
+        .message-card {
+            border-top: 4px solid var(--accent-purple);
+            border-bottom: 4px solid var(--accent-green);
+        }
+
+        .prompt-card {
+            border-top: 4px solid var(--accent-orange);
+            border-bottom: 4px solid var(--accent-yellow);
+        }
+
+        .complement-text, .message-text, .prompt-text {
+            font-size: 1.5rem;
+            line-height: 1.4;
+            font-weight: 500;
+				padding-top: 20px;
+        }
+
+        .complement-category, .message-category, .prompt-category {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.8rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            opacity: 0.8;
+        }
+
+        .complement-category {
+            background-color: var(--accent-pink);
+            color: var(--bg-primary);
+        }
+
+        .message-category {
+            background-color: var(--accent-purple);
+            color: var(--bg-primary);
+        }
+
+        .prompt-category {
+            background-color: var(--accent-orange);
+            color: var(--bg-primary);
+        }
+
+        .generate-btn {
+            background: linear-gradient(45deg, var(--accent-pink), var(--accent-purple));
+            color: var(--bg-primary);
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(189, 147, 249, 0.3);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(189, 147, 249, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(1px);
+        }
+
+        .copy-btn {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .copy-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .copy-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+        }
+
+        .complements-content, .messages-content, .prompts-content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .complements-categories, .messages-categories, .prompts-categories {
+            display: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0 1rem;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .complement-text, .message-text, .prompt-text {
+                font-size: 1.2rem;
+            }
+            
+            .mode-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .complement-card, .message-card, .prompt-card {
+                padding: 1.5rem;
+                min-height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Positivity Generator</h1>
+        <p class="subtitle">Spread positivity with thoughtful complements, messages, and prompt ideas</p>
+    </header>
+
+    <main>
+        <div class="modes">
+            <button class="mode-btn active-complements" id="complementsMode">Complements for Others</button>
+            <button class="mode-btn" id="messagesMode">Positive Messages</button>
+            <button class="mode-btn" id="promptsMode">Compliment Prompt Ideas</button>
+        </div>
+
+        <div class="complements-categories categories">
+            <button class="category-btn active" data-category="all">All</button>
+            <button class="category-btn" data-category="appearance">Appearance</button>
+            <button class="category-btn" data-category="personality">Personality</button>
+            <button class="category-btn" data-category="skills">Skills & Talents</button>
+            <button class="category-btn" data-category="accomplishments">Accomplishments</button>
+            <button class="category-btn" data-category="character">Character</button>
+        </div>
+
+        <div class="messages-categories categories hidden">
+            <button class="category-btn active" data-category="all">All</button>
+            <button class="category-btn" data-category="motivation">Motivation</button>
+            <button class="category-btn" data-category="affirmation">Affirmation</button>
+            <button class="category-btn" data-category="gratitude">Gratitude</button>
+            <button class="category-btn" data-category="encouragement">Encouragement</button>
+            <button class="category-btn" data-category="inspiration">Inspiration</button>
+        </div>
+
+        <div class="prompts-categories categories hidden">
+            <button class="category-btn active" data-category="all">All</button>
+            <button class="category-btn" data-category="appearance">Appearance</button>
+            <button class="category-btn" data-category="behavior">Behavior</button>
+            <button class="category-btn" data-category="skills">Skills</button>
+            <button class="category-btn" data-category="personal">Personal Traits</button>
+            <button class="category-btn" data-category="impact">Impact</button>
+        </div>
+
+        <div class="generator">
+            <div class="complements-content">
+                <div class="complement-card">
+                    <div class="complement-category">Personality</div>
+                    <p class="complement-text">Your thoughtfulness always brightens someone's day. The way you remember the small details shows how much you truly care.</p>
+                    <button class="copy-btn">
+                        <span class="copy-icon">📋</span>
+                        Copy to clipboard
+                    </button>
+                </div>
+                <button class="generate-btn" id="generateComplement">Generate Complement</button>
+            </div>
+
+            <div class="messages-content hidden">
+                <div class="message-card">
+                    <div class="message-category">Affirmation</div>
+                    <p class="message-text">You are worthy of all the good things coming your way. Your resilience and strength are inspiring.</p>
+                    <button class="copy-btn">
+                        <span class="copy-icon">📋</span>
+                        Copy to clipboard
+                    </button>
+                </div>
+                <button class="generate-btn" id="generateMessage">Generate Message</button>
+            </div>
+
+            <div class="prompts-content hidden">
+                <div class="prompt-card">
+                    <div class="prompt-category">Appearance</div>
+                    <p class="prompt-text">Compliment their eyes and what makes them unique</p>
+                    <button class="copy-btn">
+                        <span class="copy-icon">📋</span>
+                        Copy to clipboard
+                    </button>
+                </div>
+                <button class="generate-btn" id="generatePrompt">Generate Prompt</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>✨ Made with love to spread positivity ✨</p>
+    </footer>
+
+    <script>
+        // Data sets
+        const complements = {
+            appearance: [
+                "Your smile lights up the room and makes everyone feel welcome.",
+                "Your eyes have such a captivating sparkle that reflects your inner joy.",
+                "The way you carry yourself with such confidence is truly inspiring.",
+                "Your sense of style is so uniquely you and always perfectly put together.",
+                "Your hair looks amazing today, as it does every day!",
+                "The sound of your laughter is genuinely contagious and heartwarming.",
+                "You have such a warm and inviting presence about you.",
+                "There's something so special about your voice - it's both soothing and engaging.",
+                "Your posture shows such natural confidence and grace.",
+                "The way you express yourself through your appearance is so authentic and refreshing."
+            ],
+            personality: [
+                "Your ability to remain calm under pressure is truly admirable.",
+                "Your thoughtfulness always brightens someone's day. The way you remember the small details shows how much you truly care.",
+                "The way you listen makes people feel truly heard and valued.",
+                "Your sense of humor brings so much joy to everyone around you.",
+                "Your kindness toward others never goes unnoticed.",
+                "The enthusiasm you bring to everything you do is contagious.",
+                "Your patience when dealing with difficult situations is remarkable.",
+                "Your genuine interest in others makes everyone feel important around you.",
+                "The way you approach challenges with such a positive attitude is inspiring.",
+                "Your authenticity is refreshing – you're always true to yourself."
+            ],
+            skills: [
+                "Your creative thinking constantly leads to the most innovative solutions.",
+                "You have such a natural talent for making complicated things seem simple.",
+                "The dedication you show when developing your skills is truly impressive.",
+                "Your attention to detail makes everything you create exceptional.",
+                "The way you express yourself through your work shows true artistry.",
+                "Your problem-solving abilities are truly exceptional.",
+                "The passion you bring to your craft is evident in everything you produce.",
+                "Your technical knowledge is impressive and so helpful to everyone around you.",
+                "You have such a gift for explaining complex ideas in an understandable way.",
+                "The way you've mastered your skills shows incredible dedication and practice."
+            ],
+            accomplishments: [
+                "The way you achieved your goals through persistence is truly inspiring.",
+                "Your recent project was so impressive and showcased your unique talents.",
+                "The growth you've shown over time demonstrates your commitment to improvement.",
+                "Your ability to overcome obstacles to reach your goals is admirable.",
+                "The positive impact your work has had on others is remarkable.",
+                "Your consistent progress, no matter how small, adds up to amazing achievements.",
+                "The way you celebrated others while achieving your own goals shows true character.",
+                "Your accomplishments are even more impressive considering the challenges you faced.",
+                "The standard of excellence you maintain in everything you do is exceptional.",
+                "Your success is well-deserved and a result of your dedication and hard work."
+            ],
+            character: [
+                "Your integrity in difficult situations reveals your strong moral compass.",
+                "The compassion you show others, especially when they're struggling, is beautiful.",
+                "Your generosity with your time and resources makes such a difference.",
+                "The respect you show to everyone, regardless of status, is truly admirable.",
+                "Your honesty, even when it's difficult, is something I deeply respect.",
+                "The way you stand up for what's right, even when it's unpopular, shows real courage.",
+                "Your reliability makes you someone everyone trusts implicitly.",
+                "The empathy you show toward others' experiences is truly touching.",
+                "Your humility, despite all your accomplishments, is refreshing and admirable.",
+                "The forgiveness you extend to others shows incredible emotional strength."
+            ]
+        };
+
+        const positiveMessages = {
+            motivation: [
+                "Today is full of possibilities. You have the power to make it amazing.",
+                "Every small step you take brings you closer to your biggest goals.",
+                "Your potential has no limits - believe in your capabilities.",
+                "Challenges are just opportunities to prove how capable you truly are.",
+                "The effort you put in today will become the strength you feel tomorrow.",
+                "Progress isn't always visible, but every positive action counts.",
+                "Your determination will take you places you've never imagined.",
+                "Focus on your growth rather than perfection, and you'll go far.",
+                "You have the courage to face whatever comes your way today.",
+                "Your drive and persistence will help you overcome any obstacle."
+            ],
+            affirmation: [
+                "You are worthy of all the good things coming your way. Your resilience and strength are inspiring.",
+                "You are enough exactly as you are right now.",
+                "Your thoughts and feelings matter and deserve to be expressed.",
+                "You deserve kindness - especially from yourself.",
+                "Your uniqueness is your superpower.",
+                "You have the wisdom to make good choices for yourself.",
+                "You are worthy of respect and appreciation from others.",
+                "Your presence makes a positive difference in this world.",
+                "You have everything you need within you to succeed.",
+                "Your voice matters and deserves to be heard."
+            ],
+            gratitude: [
+                "Take a moment to appreciate how far you've come and all you've overcome.",
+                "There is always something to be grateful for, even on the hardest days.",
+                "The simple joys in life often bring the most meaningful happiness.",
+                "Appreciating what you have creates more abundance in your life.",
+                "Your presence is a gift to those who love you.",
+                "Even challenges bring valuable lessons to be thankful for.",
+                "The beauty around you is always there when you pause to notice it.",
+                "Gratitude turns ordinary moments into extraordinary memories.",
+                "Your life touches others in ways you may never fully realize.",
+                "Being thankful for small wins creates momentum for bigger successes."
+            ],
+            encouragement: [
+                "Even when progress feels slow, you're still moving forward. Keep going!",
+                "Don't forget how many times you've overcome difficult situations before.",
+                "It's okay to rest, but never give up on what truly matters to you.",
+                "Your courage during difficult times demonstrates your true strength.",
+                "The world needs your unique gifts and perspective.",
+                "Believe in yourself as much as others believe in you.",
+                "Every expert was once a beginner - give yourself grace while learning.",
+                "Your resilience in tough times is truly remarkable.",
+                "Small progress is still progress worth celebrating.",
+                "You've handled difficult things before, and you'll handle this too."
+            ],
+            inspiration: [
+                "The dreams that scare you the most are the ones most worth pursuing.",
+                "Your unique perspective can solve problems that stump others.",
+                "The impact you can have on others through kindness is immeasurable.",
+                "Living authentically inspires others to do the same.",
+                "Creativity flows when you give yourself permission to experiment.",
+                "Your journey may inspire someone else to begin theirs.",
+                "Sometimes the unexpected detours lead to the most beautiful destinations.",
+                "Your story isn't finished yet - the best chapters may still be unwritten.",
+                "When you shine your light, you unconsciously give others permission to do the same.",
+                "The world becomes better through small acts of courage and kindness like yours."
+            ]
+        };
+
+        const complimentPrompts = {
+            appearance: [
+                "Compliment their eyes and what makes them unique",
+                "Compliment their outfit or personal style",
+                "Compliment their smile and how it lights up a room",
+                "Compliment their hair and how it suits them",
+                "Compliment their posture and confident presence",
+                "Compliment a specific feature you find striking",
+                "Compliment how they've styled themselves today",
+                "Compliment their overall aesthetic and vibe",
+                "Compliment how they carry themselves",
+                "Compliment something they've changed about their appearance recently"
+            ],
+            behavior: [
+                "Compliment a thoughtful action they recently took",
+                "Compliment how they handled a specific situation",
+                "Compliment their listening skills in a recent conversation",
+                "Compliment their patience in a challenging circumstance",
+                "Compliment their generosity you've observed",
+                "Compliment their work ethic on a recent project",
+                "Compliment how they made someone else feel special",
+                "Compliment their problem-solving approach you witnessed",
+                "Compliment their ability to stay calm under pressure",
+                "Compliment their consistency in showing up for others"
+            ],
+            skills: [
+                "Compliment a specific talent or skill they have",
+                "Compliment their creativity in a recent project",
+                "Compliment their technical abilities in their field",
+                "Compliment how quickly they learn new things",
+                "Compliment their teaching ability when explaining concepts",
+                "Compliment their artistic expression in their work",
+                "Compliment their leadership in a group setting",
+                "Compliment their attention to detail in their craft",
+                "Compliment their ability to motivate others",
+                "Compliment their unique approach to problem-solving"
+            ],
+            personal: [
+                "Compliment their sense of humor and how it brightens your day",
+                "Compliment their kindness and how it impacts others",
+                "Compliment their integrity in a difficult situation",
+                "Compliment their emotional intelligence in relationships",
+                "Compliment their resilience through challenges",
+                "Compliment their authenticity in expressing themselves",
+                "Compliment their open-mindedness to new perspectives",
+                "Compliment their thoughtfulness in small gestures",
+                "Compliment their ability to make others feel comfortable",
+                "Compliment their growth and personal development"
+            ],
+            impact: [
+                "Compliment the positive influence they've had on you",
+                "Compliment how they've made a difference in someone's life",
+                "Compliment the energy they bring to a room",
+                "Compliment how they inspire others around them",
+                "Compliment the legacy they're building through their actions",
+                "Compliment how they've created positive change",
+                "Compliment the example they set for others",
+                "Compliment how they lift people up around them",
+                "Compliment the community they've helped build",
+                "Compliment how they make the world better just by being in it"
+            ]
+        };
+
+        // Get DOM elements
+        const complementsMode = document.getElementById('complementsMode');
+        const messagesMode = document.getElementById('messagesMode');
+        const promptsMode = document.getElementById('promptsMode');
+        const complementsContent = document.querySelector('.complements-content');
+        const messagesContent = document.querySelector('.messages-content');
+        const promptsContent = document.querySelector('.prompts-content');
+        const complementsCategories = document.querySelector('.complements-categories');
+        const messagesCategories = document.querySelector('.messages-categories');
+        const promptsCategories = document.querySelector('.prompts-categories');
+        const generateComplementBtn = document.getElementById('generateComplement');
+        const generateMessageBtn = document.getElementById('generateMessage');
+        const generatePromptBtn = document.getElementById('generatePrompt');
+        const complementText = document.querySelector('.complement-text');
+        const messageText = document.querySelector('.message-text');
+        const promptText = document.querySelector('.prompt-text');
+        const complementCategory = document.querySelector('.complement-category');
+        const messageCategory = document.querySelector('.message-category');
+        const promptCategory = document.querySelector('.prompt-category');
+        const copyButtons = document.querySelectorAll('.copy-btn');
+
+        // Mode switching
+        complementsMode.addEventListener('click', () => {
+            complementsMode.classList.add('active-complements');
+            messagesMode.classList.remove('active-messages');
+            promptsMode.classList.remove('active-prompts');
+            complementsContent.classList.remove('hidden');
+            messagesContent.classList.add('hidden');
+            promptsContent.classList.add('hidden');
+            complementsCategories.classList.remove('hidden');
+            messagesCategories.classList.add('hidden');
+            promptsCategories.classList.add('hidden');
+        });
+
+        messagesMode.addEventListener('click', () => {
+            messagesMode.classList.add('active-messages');
+            complementsMode.classList.remove('active-complements');
+            promptsMode.classList.remove('active-prompts');
+            messagesContent.classList.remove('hidden');
+            complementsContent.classList.add('hidden');
+            promptsContent.classList.add('hidden');
+            messagesCategories.classList.remove('hidden');
+            complementsCategories.classList.add('hidden');
+            promptsCategories.classList.add('hidden');
+        });
+
+        promptsMode.addEventListener('click', () => {
+            promptsMode.classList.add('active-prompts');
+            complementsMode.classList.remove('active-complements');
+            messagesMode.classList.remove('active-messages');
+            promptsContent.classList.remove('hidden');
+            complementsContent.classList.add('hidden');
+            messagesContent.classList.add('hidden');
+            promptsCategories.classList.remove('hidden');
+            complementsCategories.classList.add('hidden');
+            messagesCategories.classList.add('hidden');
+        });
+
+        // Category selection for complements
+        let activeComplementCategory = 'all';
+        const complementCategoryButtons = document.querySelectorAll('.complements-categories .category-btn');
+        
+        complementCategoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                complementCategoryButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                activeComplementCategory = button.getAttribute('data-category');
+                generateComplement();
+            });
+        });
+
+        // Category selection for messages
+        let activeMessageCategory = 'all';
+        const messageCategoryButtons = document.querySelectorAll('.messages-categories .category-btn');
+        
+        messageCategoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                messageCategoryButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                activeMessageCategory = button.getAttribute('data-category');
+                generateMessage();
+            });
+        });
+
+        // Category selection for prompts
+        let activePromptCategory = 'all';
+        const promptCategoryButtons = document.querySelectorAll('.prompts-categories .category-btn');
+        
+        promptCategoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                promptCategoryButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                activePromptCategory = button.getAttribute('data-category');
+                generatePrompt();
+            });
+        });
+
+        // Generate random complement
+        function generateComplement() {
+            let categories = Object.keys(complements);
+            let selectedCategory;
+            
+            if (activeComplementCategory === 'all') {
+                selectedCategory = categories[Math.floor(Math.random() * categories.length)];
+            } else {
+                selectedCategory = activeComplementCategory;
+            }
+            
+            const selectedComplements = complements[selectedCategory];
+            const randomComplement = selectedComplements[Math.floor(Math.random() * selectedComplements.length)];
+            
+            complementText.textContent = randomComplement;
+            complementCategory.textContent = capitalizeFirstLetter(selectedCategory);
+
+            // Add animation effect
+            complementText.style.opacity = '0';
+            setTimeout(() => {
+                complementText.style.opacity = '1';
+            }, 300);
+        }
+
+        // Generate random message
+        function generateMessage() {
+            let categories = Object.keys(positiveMessages);
+            let selectedCategory;
+            
+            if (activeMessageCategory === 'all') {
+                selectedCategory = categories[Math.floor(Math.random() * categories.length)];
+            } else {
+                selectedCategory = activeMessageCategory;
+            }
+            
+            const selectedMessages = positiveMessages[selectedCategory];
+            const randomMessage = selectedMessages[Math.floor(Math.random() * selectedMessages.length)];
+            
+            messageText.textContent = randomMessage;
+            messageCategory.textContent = capitalizeFirstLetter(selectedCategory);
+
+            // Add animation effect
+            messageText.style.opacity = '0';
+            setTimeout(() => {
+                messageText.style.opacity = '1';
+            }, 300);
+        }
+
+        // Generate random prompt
+        function generatePrompt() {
+            let categories = Object.keys(complimentPrompts);
+            let selectedCategory;
+            
+            if (activePromptCategory === 'all') {
+                selectedCategory = categories[Math.floor(Math.random() * categories.length)];
+            } else {
+                selectedCategory = activePromptCategory;
+            }
+            
+            const selectedPrompts = complimentPrompts[selectedCategory];
+            const randomPrompt = selectedPrompts[Math.floor(Math.random() * selectedPrompts.length)];
+            
+            promptText.textContent = randomPrompt;
+            promptCategory.textContent = capitalizeFirstLetter(selectedCategory);
+
+            // Add animation effect
+            promptText.style.opacity = '0';
+            setTimeout(() => {
+                promptText.style.opacity = '1';
+            }, 300);
+        }
+
+        // Helper function
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+
+        // Copy functionality
+        copyButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const textToCopy = this.previousElementSibling.textContent;
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<span class="copy-icon">✓</span> Copied!';
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                    }, 2000);
+                });
+            });
+        });
+
+        // Generate initial content
+        generateComplement();
+        generateMessage();
+        generatePrompt();
+
+        // Event listeners for generate buttons
+        generateComplementBtn.addEventListener('click', generateComplement);
+        generateMessageBtn.addEventListener('click', generateMessage);
+        generatePromptBtn.addEventListener('click', generatePrompt);
+    </script>
+</body>
+</html>
